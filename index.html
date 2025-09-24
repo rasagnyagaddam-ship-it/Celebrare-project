@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Text Editor</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .editor-panel {
+            width: 350px;
+            background: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .canvas-area {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+        }
+
+        .swiper {
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+        }
+
+        .swiper-slide {
+            position: relative;
+            background: #f1f5f9;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .image-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .text-element {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+            min-width: 50px;
+            min-height: 30px;
+            word-wrap: break-word;
+            max-width: 90%;
+        }
+
+        .text-element:hover {
+            border-color: #4facfe;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .text-element.selected {
+            border-color: #00f2fe;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+
+        .control-group input,
+        .control-group select,
+        .control-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .control-group input:focus,
+        .control-group select:focus,
+        .control-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .control-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        }
+
+        .swiper-button-next,
+        .swiper-button-prev {
+            color: #4facfe;
+            background: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .swiper-button-next:after,
+        .swiper-button-prev:after {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .swiper-pagination-bullet {
+            background: #4facfe;
+            opacity: 0.5;
+        }
+
+        .swiper-pagination-bullet-active {
+            opacity: 1;
+        }
+
+        .color-input {
+            height: 45px !important;
+            padding: 4px !important;
+            cursor: pointer;
+        }
+
+        .range-input {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .range-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4facfe;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .range-input::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #4facfe;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .editor-panel {
+                width: 100%;
+                order: 2;
+            }
+            
+            .canvas-area {
+                order: 1;
+                padding: 20px;
+            }
+            
+            .swiper {
+                max-width: 300px;
+                height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>HEALTHY FOOD</h1>
+            <p>EAT HEALTHY STAY HEALTHY </p>
+        </div>
+        
+        <div class="main-content">
+            <div class="editor-panel">
+                <div class="control-group">
+                    <label for="textContent">Text Content</label>
+                    <textarea id="textContent" placeholder="Enter your text here...">Sample Text</textarea>
+                </div>
+                
+                <div class="control-group">
+                    <label for="fontFamily">Font Family</label>
+                    <select id="fontFamily">
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Georgia, serif">Georgia</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                        <option value="Helvetica, sans-serif">Helvetica</option>
+                        <option value="Verdana, sans-serif">Verdana</option>
+                        <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+                        <option value="Impact, sans-serif">Impact</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="fontSize">Font Size: <span id="fontSizeValue">24px</span></label>
+                    <input type="range" id="fontSize" class="range-input" min="12" max="72" value="24">
+                </div>
+                
+                <div class="control-group">
+                    <label for="textColor">Text Color</label>
+                    <input type="color" id="textColor" class="color-input" value="#ffffff">
+                </div>
+                
+                <div class="control-group">
+                    <label for="fontWeight">Font Weight</label>
+                    <select id="fontWeight">
+                        <option value="normal">Normal</option>
+                        <option value="bold">Bold</option>
+                        <option value="lighter">Light</option>
+                        <option value="bolder">Extra Bold</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="textAlign">Text Alignment</label>
+                    <select id="textAlign">
+                        <option value="left">Left</option>
+                        <option value="center">Center</option>
+                        <option value="right">Right</option>
+                    </select>
+                </div>
+                
+                <button class="btn" onclick="addText()">Add Text to Current Image</button>
+                <button class="btn btn-danger" onclick="deleteSelectedText()">Delete Selected Text</button>
+                
+                <div class="control-group">
+                    <label>Instructions</label>
+                    <p style="font-size: 0.85rem; color: #6b7280; line-height: 1.4;">
+                        • Click "Add Text" to place text on the current image<br>
+                        • Drag text elements to move them around<br>
+                        • Click on text to select and modify it<br>
+                        • Use navigation arrows to switch between images<br>
+                        • Text stays within image boundaries
+                    </p>
+                </div>
+            </div>
+            
+            <div class="canvas-area">
+                <div class="swiper">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <div class="image-container" style="background-image: url('./img/img1.jpg');">
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="image-container" style="background-image: url('./img/img2.jpg');">
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="image-container" style="background-image: url('./img/img3.jpg');">
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="image-container" style="background-image: url('./img/img4.jpg');">
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="image-container" style="background-image: url('./img/img5.jpg');">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                    <div class="swiper-pagination"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        let swiper;
+        let selectedTextElement = null;
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+
+        // Initialize Swiper
+        function initSwiper() {
+            swiper = new Swiper('.swiper', {
+                slidesPerView: 1,
+                spaceBetween: 30,
+                loop: true,
+                pagination: {
+                    el: '.swiper-pagination',
+                    clickable: true,
+                },
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+                on: {
+                    slideChange: function () {
+                        selectedTextElement = null;
+                        updateControlsFromSelection();
+                    }
+                }
+            });
+        }
+
+        // Add text to current slide
+        function addText() {
+            const activeSlide = swiper.slides[swiper.realIndex];
+            const imageContainer = activeSlide.querySelector('.image-container');
+            
+            const textElement = document.createElement('div');
+            textElement.className = 'text-element';
+            textElement.textContent = document.getElementById('textContent').value || 'New Text';
+            
+            // Apply current styling
+            applyTextStyling(textElement);
+            
+            // Position text in center initially
+            textElement.style.left = '50%';
+            textElement.style.top = '50%';
+            textElement.style.transform = 'translate(-50%, -50%)';
+            
+            // Add event listeners
+            addTextEventListeners(textElement);
+            
+            imageContainer.appendChild(textElement);
+            
+            // Select the new text element
+            selectTextElement(textElement);
+        }
+
+        // Apply styling to text element
+        function applyTextStyling(textElement) {
+            textElement.style.fontFamily = document.getElementById('fontFamily').value;
+            textElement.style.fontSize = document.getElementById('fontSize').value + 'px';
+            textElement.style.color = document.getElementById('textColor').value;
+            textElement.style.fontWeight = document.getElementById('fontWeight').value;
+            textElement.style.textAlign = document.getElementById('textAlign').value;
+        }
+
+        // Add event listeners to text element
+        function addTextEventListeners(textElement) {
+            textElement.addEventListener('mousedown', startDrag);
+            textElement.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectTextElement(textElement);
+            });
+        }
+
+        // Select text element
+        function selectTextElement(textElement) {
+            // Remove selection from all text elements
+            document.querySelectorAll('.text-element').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Select current element
+            textElement.classList.add('selected');
+            selectedTextElement = textElement;
+            
+            // Update controls
+            updateControlsFromSelection();
+        }
+
+        // Update controls based on selected text
+        function updateControlsFromSelection() {
+            if (!selectedTextElement) return;
+            
+            document.getElementById('textContent').value = selectedTextElement.textContent;
+            
+            const computedStyle = window.getComputedStyle(selectedTextElement);
+            document.getElementById('fontSize').value = parseInt(computedStyle.fontSize);
+            document.getElementById('fontSizeValue').textContent = parseInt(computedStyle.fontSize) + 'px';
+            
+            // Convert RGB to hex for color input
+            const rgbColor = computedStyle.color;
+            const hexColor = rgbToHex(rgbColor);
+            document.getElementById('textColor').value = hexColor;
+        }
+
+        // Convert RGB to Hex
+        function rgbToHex(rgb) {
+            const result = rgb.match(/\d+/g);
+            if (!result) return '#ffffff';
+            
+            const r = parseInt(result[0]);
+            const g = parseInt(result[1]);
+            const b = parseInt(result[2]);
+            
+            return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+        // Start dragging
+        function startDrag(e) {
+            e.preventDefault();
+            isDragging = true;
+            
+            const rect = e.target.getBoundingClientRect();
+            dragOffset.x = e.clientX - rect.left;
+            dragOffset.y = e.clientY - rect.top;
+            
+            selectTextElement(e.target);
+            
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+        }
+
+        // Drag function
+        function drag(e) {
+            if (!isDragging || !selectedTextElement) return;
+            
+            const container = selectedTextElement.parentElement;
+            const containerRect = container.getBoundingClientRect();
+            const elementRect = selectedTextElement.getBoundingClientRect();
+            
+            let newX = e.clientX - containerRect.left - dragOffset.x;
+            let newY = e.clientY - containerRect.top - dragOffset.y;
+            
+            // Boundary constraints
+            const maxX = containerRect.width - elementRect.width;
+            const maxY = containerRect.height - elementRect.height;
+            
+            newX = Math.max(0, Math.min(newX, maxX));
+            newY = Math.max(0, Math.min(newY, maxY));
+            
+            selectedTextElement.style.left = newX + 'px';
+            selectedTextElement.style.top = newY + 'px';
+            selectedTextElement.style.transform = 'none';
+        }
+
+        // Stop dragging
+        function stopDrag() {
+            isDragging = false;
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        // Delete selected text
+        function deleteSelectedText() {
+            if (selectedTextElement) {
+                selectedTextElement.remove();
+                selectedTextElement = null;
+                updateControlsFromSelection();
+            }
+        }
+
+        // Update text content
+        document.getElementById('textContent').addEventListener('input', function() {
+            if (selectedTextElement) {
+                selectedTextElement.textContent = this.value;
+            }
+        });
+
+        // Update font family
+        document.getElementById('fontFamily').addEventListener('change', function() {
+            if (selectedTextElement) {
+                selectedTextElement.style.fontFamily = this.value;
+            }
+        });
+
+        // Update font size
+        document.getElementById('fontSize').addEventListener('input', function() {
+            document.getElementById('fontSizeValue').textContent = this.value + 'px';
+            if (selectedTextElement) {
+                selectedTextElement.style.fontSize = this.value + 'px';
+            }
+        });
+
+        // Update text color
+        document.getElementById('textColor').addEventListener('change', function() {
+            if (selectedTextElement) {
+                selectedTextElement.style.color = this.value;
+            }
+        });
+
+        // Update font weight
+        document.getElementById('fontWeight').addEventListener('change', function() {
+            if (selectedTextElement) {
+                selectedTextElement.style.fontWeight = this.value;
+            }
+        });
+
+        // Update text alignment
+        document.getElementById('textAlign').addEventListener('change', function() {
+            if (selectedTextElement) {
+                selectedTextElement.style.textAlign = this.value;
+            }
+        });
+
+        // Deselect text when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.classList.contains('text-element')) {
+                selectedTextElement = null;
+                document.querySelectorAll('.text-element').forEach(el => {
+                    el.classList.remove('selected');
+                });
+            }
+        });
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initSwiper();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98278a77c4a099c7',t:'MTc1ODQzNjUwOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
